@@ -253,10 +253,10 @@
       ],
       "whatsapp_text": "Hi Chriswave Media, I'd like to inquire about Deejay Services.",
       "images": [
-        "assets/images/products/Deejay.jpg",
-        "assets/images/products/Deejay1.jpg",
-        "assets/images/products/Deejay2.jpg",
-        "assets/images/products/Deejay3.jpg"
+        "assets/images/products/Deejay.jpeg",
+        "assets/images/products/Deejay1.jpeg",
+        "assets/images/products/Deejay2.jpeg",
+        "assets/images/products/Deejay3.jpeg"
       ]
     },
     {
@@ -273,7 +273,7 @@
         "assets/images/products/Transportation.jpg",
         "assets/images/products/Transportation1.jpg",
         "assets/images/products/Transportation2.jpg",
-        "assets/images/products/Transportation3.webp"
+        "assets/images/products/Transportation3.jpg"
       ]
     }
   ]
