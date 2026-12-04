@@ -54,27 +54,45 @@
         title: "Professional Photography Services",
         description:
           "Photography offers a wide variety of Photography Services including: wedding photography, club parties and concerts among many others. We have experienced photographers who not only have the latest camera gear and lighting equipment at our disposal, we also have years of experience.",
-        highlights: ["Weddings, club parties & concerts", "Pro camera & lighting setups"],
+        highlights: [
+          "Weddings, club parties & concerts",
+          "Pro camera & lighting setups",
+          "Experienced event photographers"
+        ],
         whatsapp_text: "Hi Chriswave Media, I'd like to inquire about Professional Photography Services.",
-        images: ["assets/images/products/canon-eos-body.webp"]
+        media: [
+          { type: "image", src: "assets/images/products/canon-eos-body.webp" }
+        ]
       },
       {
         id: "Deejay",
         title: "Deejay Services",
         description:
           "Top notch Deejay services, music fit for all demographics and occasions mixed expertly in real time thus giving you a taste of quality entertainment which is the number of priority.",
-        highlights: ["Live real-time mixing", "All demographics & occasions"],
+        highlights: [
+          "Live real-time mixing",
+          "All demographics & occasions",
+          "Event-tailored entertainment"
+        ],
         whatsapp_text: "Hi Chriswave Media, I'd like to inquire about Deejay Services.",
-        images: ["assets/images/products/sony-a7.jpeg"]
+        media: [
+          { type: "image", src: "assets/images/products/sony-a7.jpeg" }
+        ]
       },
       {
         id: "Transportation",
         title: "Transportation",
         description:
           "Our mission is to provide best in class transportation services to our customer's safely and efficiently by utilizing quality personnel and resources.",
-        highlights: ["Safe & efficient dispatch", "Quality personnel & resources"],
+        highlights: [
+          "Safe & efficient dispatch",
+          "Quality personnel & resources",
+          "Cost-effective event & group transport"
+        ],
         whatsapp_text: "Hi Chriswave Media, I'd like to inquire about Transportation services.",
-        images: ["assets/images/products/Canon 28-70mm.jpg"]
+        media: [
+          { type: "image", src: "assets/images/products/Canon 28-70mm.jpg" }
+        ]
       }
     ]
   };
@@ -101,10 +119,10 @@
     return `KES ${(Number.isFinite(num) ? Math.round(num) : 0).toLocaleString("en-KE")}`;
   };
 
-  const normalizeImagePath = (src) => {
+  const normalizeMediaPath = (src) => {
     const clean = String(src || "").trim();
     if (!clean) return FALLBACK_IMG;
-    if (/^(https?:\/\/|data:image\/)/i.test(clean)) return clean;
+    if (/^(https?:\/\/|data:image\/|data:video\/)/i.test(clean)) return clean;
     const stripped = clean.replace(/^\/+/, "");
     return stripped.includes("?") ? stripped : `${stripped}?v=${BUILD_TAG}`;
   };
@@ -130,7 +148,7 @@
   };
 
   const renderProductCard = (p) => {
-    const imgSrc = escapeHtml(normalizeImagePath(p.image));
+    const imgSrc = escapeHtml(normalizeMediaPath(p.image));
     return `
       <article class="card-item">
         <a href="product.html?id=${encodeURIComponent(p.id)}" class="card-media">
@@ -157,7 +175,7 @@
         .map(
           (c) => `
           <a href="shop.html?category=${encodeURIComponent(c.name)}" class="cat-tile">
-            <img src="${escapeHtml(normalizeImagePath(c.image))}" alt="${escapeHtml(c.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';">
+            <img src="${escapeHtml(normalizeMediaPath(c.image))}" alt="${escapeHtml(c.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';">
             <div class="cat-tile-label">
               <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.8;">${escapeHtml(c.name)}</div>
               <div>${escapeHtml(c.title)}</div>
@@ -257,7 +275,7 @@
           .map((s) => s.trim())
           .filter(Boolean);
 
-    const detailImg = escapeHtml(normalizeImagePath(product.image));
+    const detailImg = escapeHtml(normalizeMediaPath(product.image));
 
     container.innerHTML = `
       <div class="two-col" style="align-items:start;">
@@ -300,86 +318,74 @@
       )}`;
     }
 
-    const offsets = state.services.map(() => 0);
+    listEl.innerHTML = state.services
+      .map((svc) => {
+        const rawMedia =
+          Array.isArray(svc.media) && svc.media.length > 0
+            ? svc.media
+            : Array.isArray(svc.images) && svc.images.length > 0
+            ? svc.images.map((src) => ({ type: "image", src }))
+            : [{ type: "image", src: FALLBACK_IMG }];
 
-    const draw = () => {
-      listEl.innerHTML = state.services
-        .map((svc, idx) => {
-          const imgs = Array.isArray(svc.images) && svc.images.length > 0 ? svc.images : [FALLBACK_IMG];
-          const count = imgs.length;
-          const start = ((offsets[idx] % count) + count) % count;
-          const visibleCount = Math.min(4, count);
-          const stripImgs = Array.from({ length: visibleCount }, (_, i) => imgs[(start + i) % count]);
+        const waMsg =
+          svc.whatsapp_text || `Hi ${state.store.brand}, I'd like to inquire about ${svc.title}.`;
+        const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}`;
+        const inquiryUrl = `contact.html?item=${encodeURIComponent(svc.title)}`;
+        const highlights = Array.isArray(svc.highlights) ? svc.highlights : [];
+        const cols = Math.min(Math.max(rawMedia.length, 1), 3);
 
-          const waMsg =
-            svc.whatsapp_text || `Hi ${state.store.brand}, I'd like to inquire about ${svc.title}.`;
-          const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}`;
-          const inquiryUrl = `contact.html?item=${encodeURIComponent(svc.title)}`;
-          const highlights = Array.isArray(svc.highlights) ? svc.highlights : [];
+        const mediaCards = rawMedia
+          .map((item) => {
+            const kind = String(item?.type || "").toLowerCase();
+            const rawSrc = String(item?.src || "").trim();
+            const safeSrc = escapeHtml(normalizeMediaPath(rawSrc));
+            const isVideo = kind === "video" || /\.(mp4|webm|ogg)(\?|$)/i.test(rawSrc);
 
-          return `
-            <article style="border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:44px;">
-              <div style="text-align:center;max-width:760px;margin:0 auto 20px;">
-                <h2 style="font-size:26px;text-transform:lowercase;margin:0 0 10px;">${escapeHtml(svc.title)}</h2>
-                <p style="color:var(--text-muted);margin:0 auto 14px;line-height:1.6;">${escapeHtml(svc.description)}</p>
-                ${
-                  highlights.length > 0
-                    ? `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:16px;">
-                        ${highlights
-                          .map(
-                            (h) =>
-                              `<span style="font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);color:var(--text-muted);">${escapeHtml(h)}</span>`
-                          )
-                          .join("")}
-                      </div>`
-                    : ""
-                }
-              </div>
+            if (isVideo) {
+              return `
+                <div class="service-media-card" style="aspect-ratio:16/10;">
+                  <video src="${safeSrc}" controls preload="metadata" playsinline></video>
+                </div>`;
+            }
 
-              <div style="position:relative;display:grid;grid-template-columns:repeat(${visibleCount},minmax(0,1fr));gap:8px;background:#0b0b0b;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);">
-                ${stripImgs
-                  .map(
-                    (src) => `
-                    <div style="aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:#161616;">
-                      <img src="${escapeHtml(normalizeImagePath(src))}" alt="${escapeHtml(svc.title)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';">
+            return `
+              <div class="service-media-card" style="aspect-ratio:4/3;">
+                <img src="${safeSrc}" alt="${escapeHtml(svc.title)}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';">
+              </div>`;
+          })
+          .join("");
+
+        return `
+          <article class="service-block">
+            <div style="text-align:center;max-width:760px;margin:0 auto 20px;">
+              <h2 style="font-size:26px;text-transform:none;margin:0 0 10px;">${escapeHtml(svc.title)}</h2>
+              <p style="color:var(--text-muted);margin:0 auto 14px;line-height:1.6;">${escapeHtml(svc.description)}</p>
+              ${
+                highlights.length > 0
+                  ? `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:16px;">
+                      ${highlights
+                        .map(
+                          (h) =>
+                            `<span style="font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);color:var(--text-muted);">${escapeHtml(h)}</span>`
+                        )
+                        .join("")}
                     </div>`
-                  )
-                  .join("")}
-                ${
-                  count > 1
-                    ? `<button type="button" data-prev="${idx}" aria-label="Previous photos" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:rgba(18,18,18,0.85);color:#fff;cursor:pointer;">&lsaquo;</button>
-                       <button type="button" data-next="${idx}" aria-label="Next photos" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);background:rgba(18,18,18,0.85);color:#fff;cursor:pointer;">&rsaquo;</button>`
-                    : ""
-                }
-              </div>
+                  : ""
+              }
+            </div>
 
-              <div class="btn-row" style="justify-content:center;margin-top:18px;">
-                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" style="padding:10px 18px;">Inquire on WhatsApp</a>
-                <a href="${inquiryUrl}" class="btn btn-outline" style="padding:10px 18px;">Book / Quote</a>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
+            <div class="service-media-grid" style="--cols:${cols};">
+              ${mediaCards}
+            </div>
 
-      listEl.querySelectorAll("[data-prev]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const i = Number(btn.getAttribute("data-prev"));
-          offsets[i] -= 1;
-          draw();
-        });
-      });
-
-      listEl.querySelectorAll("[data-next]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const i = Number(btn.getAttribute("data-next"));
-          offsets[i] += 1;
-          draw();
-        });
-      });
-    };
-
-    draw();
+            <div class="btn-row" style="justify-content:center;margin-top:18px;">
+              <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" style="padding:10px 18px;">Inquire on WhatsApp</a>
+              <a href="${inquiryUrl}" class="btn btn-outline" style="padding:10px 18px;">Book / Quote</a>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
   };
 
   const initContactPage = () => {
