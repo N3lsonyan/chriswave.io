@@ -358,7 +358,7 @@
         return `
           <article class="service-block">
             <div style="text-align:center;max-width:760px;margin:0 auto 20px;">
-              <h2 style="font-size:26px;text-transform:none;margin:0 0 10px;">${escapeHtml(svc.title)}</h2>
+              <h2 style="font-size:26px;text-transform:capitalize;margin:0 0 10px;">${escapeHtml(svc.title)}</h2>
               <p style="color:var(--text-muted);margin:0 auto 14px;line-height:1.6;">${escapeHtml(svc.description)}</p>
               ${
                 highlights.length > 0
